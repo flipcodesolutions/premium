@@ -1,8 +1,29 @@
 @extends('emails.layouts.default', ['title' => $subjectLine ?? 'New Quote Request Received'])
 
+@php
+    $displayInspectionDate = null;
+    $displayMessage = $quote->message;
+
+    if (!empty($quote->inspection_date)) {
+        try {
+            $displayInspectionDate = \Carbon\Carbon::parse($quote->inspection_date)->format('l, d F Y');
+        } catch (\Throwable $e) {
+            $displayInspectionDate = $quote->inspection_date;
+        }
+    } elseif (!empty($displayMessage) && preg_match('/Preferred Inspection Date:\s*([^\r\n]+)/i', $displayMessage, $matches)) {
+        $extractedRawDate = trim($matches[1]);
+        try {
+            $displayInspectionDate = \Carbon\Carbon::parse($extractedRawDate)->format('l, d F Y');
+        } catch (\Throwable $e) {
+            $displayInspectionDate = $extractedRawDate;
+        }
+        $displayMessage = trim(preg_replace('/Preferred Inspection Date:\s*[^\r\n]+/i', '', $displayMessage));
+    }
+@endphp
+
 @section('content')
     <div class="email-greeting" style="font-size: 17px; font-weight: 700; color: #05213F; margin-bottom: 14px;">
-        Hello Admin Team,
+        Hello Ronak Gami,
     </div>
 
     <p style="margin-top: 0; margin-bottom: 14px; font-size: 14.5px; line-height: 1.6; color: #334155;">
@@ -60,12 +81,22 @@
                     {{ $quote->service_type ?? 'General Inspection' }}
                 </td>
             </tr>
+            @if(!empty($displayInspectionDate))
+            <tr>
+                <td class="label" style="padding: 8px 0; color: #64748b; font-weight: 700; font-size: 13.5px; border-bottom: 1px dashed #edf2f7;">
+                    Preferred Inspection Date:
+                </td>
+                <td class="val" style="padding: 8px 0; color: #05213F; font-weight: 700; font-size: 14px; border-bottom: 1px dashed #edf2f7;">
+                    {{ $displayInspectionDate }}
+                </td>
+            </tr>
+            @endif
             <tr>
                 <td class="label" style="padding: 8px 0; color: #64748b; font-weight: 700; font-size: 13.5px;">
                     Message:
                 </td>
-                <td class="val" style="padding: 8px 0; color: #05213F; font-size: 14px; line-height: 1.6;">
-                    {{ $quote->message ?: 'N/A' }}
+                <td class="val" style="padding: 8px 0; color: #05213F; font-size: 14px; line-height: 1.6; white-space: pre-line; word-break: break-word;">
+                    {!! !empty($displayMessage) ? nl2br(e($displayMessage)) : 'N/A' !!}
                 </td>
             </tr>
         </table>

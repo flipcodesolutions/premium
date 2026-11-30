@@ -1179,7 +1179,7 @@
                 }
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.85';
-                submitBtnText.textContent = 'Verifying Credentials...';
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Verifying Credentials...';
             });
         }
     </script>

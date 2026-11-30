@@ -33,15 +33,24 @@ use App\Http\Controllers\Admin\GalleryController as AdminGalleryController;
 use App\Http\Controllers\Admin\InspectionAgreementController as AdminInspectionAgreementController;
 use App\Http\Controllers\Admin\CrmMasterController as AdminCrmMasterController;
 use App\Http\Controllers\Admin\PasswordController as AdminPasswordController;
-
+use Illuminate\Support\Facades\Artisan;
 
 // =========================================================
 // HOME
 // =========================================================
 
+// run the migration 
+
+Route::get('/migration', function () {
+    Artisan::call('migrate');
+
+    return nl2br(Artisan::output());
+});
+
 Route::get('/', [HomeController::class, 'index'])
     ->name('home');
 
+    
 
 // =========================================================
 // ABOUT US
@@ -317,12 +326,13 @@ Route::permanentRedirect('/privacy-and-policy', '/privacy-policy');
 //
 // it will redirect to Contact page.
 //
-
 Route::get('/quote', function () {
+
 
     return redirect()->route('contact');
 
 })->name('quote');
+
 
 
 // ---------------------------------------------------------

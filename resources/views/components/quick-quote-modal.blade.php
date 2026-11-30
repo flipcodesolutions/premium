@@ -331,6 +331,14 @@ document.addEventListener('DOMContentLoaded', function () {
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Submitting...';
 
+        if (typeof window.showGlobalFormLoader === 'function') {
+            window.showGlobalFormLoader(
+                'Submitting Quote Request...',
+                'Please wait while we prepare your quotation.',
+                submitBtn
+            );
+        }
+
         const formData = new FormData(form);
 
         fetch(form.action, {
@@ -350,6 +358,9 @@ document.addEventListener('DOMContentLoaded', function () {
             return response.json();
         })
         .then(data => {
+            if (typeof window.hideGlobalFormLoader === 'function') {
+                window.hideGlobalFormLoader(submitBtn);
+            }
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnText;
 
@@ -374,6 +385,9 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 2500);
         })
         .catch(error => {
+            if (typeof window.hideGlobalFormLoader === 'function') {
+                window.hideGlobalFormLoader(submitBtn);
+            }
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnText;
 

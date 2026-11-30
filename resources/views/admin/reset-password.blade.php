@@ -728,9 +728,12 @@
 
         if (resetForm && submitBtn && submitBtnText) {
             resetForm.addEventListener('submit', function () {
+                if (!resetForm.checkValidity()) {
+                    return;
+                }
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.85';
-                submitBtnText.textContent = 'Updating Password...';
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Updating Password...';
             });
         }
     </script>

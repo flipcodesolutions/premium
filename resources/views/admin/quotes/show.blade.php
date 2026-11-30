@@ -131,6 +131,33 @@
                                 <dt class="col-sm-5 text-muted">Service:</dt>
                                 <dd class="col-sm-7 fw-semibold text-dark">{{ $quote->service_type ?? 'General Inquiry' }}</dd>
 
+                                @php
+                                    $showInspectionDate = null;
+                                    $showMessage = $quote->message;
+                                    if (!empty($quote->inspection_date)) {
+                                        try {
+                                            $showInspectionDate = \Carbon\Carbon::parse($quote->inspection_date)->format('l, d F Y');
+                                        } catch (\Throwable $e) {
+                                            $showInspectionDate = $quote->inspection_date;
+                                        }
+                                    } elseif (!empty($showMessage) && preg_match('/Preferred Inspection Date:\s*([^\r\n]+)/i', $showMessage, $m)) {
+                                        $rawD = trim($m[1]);
+                                        try {
+                                            $showInspectionDate = \Carbon\Carbon::parse($rawD)->format('l, d F Y');
+                                        } catch (\Throwable $e) {
+                                            $showInspectionDate = $rawD;
+                                        }
+                                        $showMessage = trim(preg_replace('/Preferred Inspection Date:\s*[^\r\n]+/i', '', $showMessage));
+                                    }
+                                @endphp
+
+                                @if($showInspectionDate)
+                                    <dt class="col-sm-5 text-muted">Preferred Date:</dt>
+                                    <dd class="col-sm-7 fw-semibold text-primary">
+                                        <i class="bi bi-calendar-event me-1"></i>{{ $showInspectionDate }}
+                                    </dd>
+                                @endif
+
                                 <dt class="col-sm-5 text-muted">Status:</dt>
                                 <dd class="col-sm-7">
                                     <span class="status-badge status-{{ $quote->status }}">
@@ -179,29 +206,26 @@
                     @endif
 
                     <!-- Client Message -->
-                    @if($quote->message)
+                    @if(!empty($showMessage))
                         <div class="col-12">
                             <div class="p-3 rounded border bg-white">
                                 <h6 class="fw-bold text-dark border-bottom pb-2 mb-2">
                                     <i class="bi bi-chat-left-text me-1 text-secondary"></i> Message / Request Description
                                 </h6>
-                                <p class="mb-0 text-muted" style="white-space: pre-line;">{{ $quote->message }}</p>
+                                <p class="mb-0 text-muted" style="white-space: pre-line;">{{ $showMessage }}</p>
                             </div>
                         </div>
                     @endif
                 </div>
 
                 <!-- Quick Action Buttons -->
-                <div class="d-flex flex-wrap gap-2 pt-4 mt-3 border-top">
-                    <a href="tel:{{ $quote->phone }}" class="btn btn-navy">
-                        <i class="bi bi-telephone-fill me-1"></i> Call Client
-                    </a>
-                    @if($quote->email)
+                @if($quote->email)
+                    <div class="d-flex flex-wrap gap-2 pt-4 mt-3 border-top">
                         <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#sendQuoteEmailModal">
                             <i class="bi bi-send-fill me-1"></i> Send Email to Client
                         </button>
-                    @endif
-                </div>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

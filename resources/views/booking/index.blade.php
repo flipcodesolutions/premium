@@ -191,40 +191,40 @@
                                         name="service_type"
                                         required>
                                     <option value="">-- Choose an Inspection Service --</option>
-                                    <option value="Pre-Purchase Building & Pest Inspection" {{ old('service_type') == 'Pre-Purchase Building & Pest Inspection' ? 'selected' : '' }}>
-                                        Pre-Purchase Building & Pest Inspection (Most Popular)
-                                    </option>
-                                    <option value="Building Stage by Stage Inspection" {{ old('service_type') == 'Building Stage by Stage Inspection' ? 'selected' : '' }}>
-                                        Building Stage by Stage Inspection
-                                    </option>
-                                    <option value="New Build Handover Inspection" {{ old('service_type') == 'New Build Handover Inspection' ? 'selected' : '' }}>
-                                        New Build Handover Inspection
-                                    </option>
-                                    <option value="Apartment Building Inspection" {{ old('service_type') == 'Apartment Building Inspection' ? 'selected' : '' }}>
-                                        Apartment Building Inspection
-                                    </option>
-                                    <option value="Rising Damp Inspection" {{ old('service_type') == 'Rising Damp Inspection' ? 'selected' : '' }}>
-                                        Rising Damp Inspection
-                                    </option>
-                                    <option value="Pool Barrier Inspection" {{ old('service_type') == 'Pool Barrier Inspection' ? 'selected' : '' }}>
-                                        Pool Barrier Inspection
-                                    </option>
-                                    <option value="Dilapidation Inspection" {{ old('service_type') == 'Dilapidation Inspection' ? 'selected' : '' }}>
-                                        Dilapidation Inspection
-                                    </option>
-                                    <option value="Vendor Inspection" {{ old('service_type') == 'Vendor Inspection' ? 'selected' : '' }}>
-                                        Vendor Inspection
-                                    </option>
-                                    <option value="Builders Warranty Inspection" {{ old('service_type') == 'Builders Warranty Inspection' ? 'selected' : '' }}>
-                                        Builders Warranty Inspection
-                                    </option>
-
                                     @if(isset($services) && $services->count() > 0)
                                         @foreach($services as $srv)
-                                            <option value="{{ $srv->name }}" {{ old('service_type') == $srv->name ? 'selected' : '' }}>
+                                            <option value="{{ $srv->name }}" {{ (old('service_type', request('service')) == $srv->name || old('service_type', request('service')) == $srv->slug) ? 'selected' : '' }}>
                                                 {{ $srv->name }}
                                             </option>
                                         @endforeach
+                                    @else
+                                        <option value="Pre-Purchase Building & Pest Inspection" {{ old('service_type') == 'Pre-Purchase Building & Pest Inspection' ? 'selected' : '' }}>
+                                            Pre-Purchase Building & Pest Inspection
+                                        </option>
+                                        <option value="Building Stage by Stage Inspection" {{ old('service_type') == 'Building Stage by Stage Inspection' ? 'selected' : '' }}>
+                                            Building Stage by Stage Inspection
+                                        </option>
+                                        <option value="New Build Handover Inspection" {{ old('service_type') == 'New Build Handover Inspection' ? 'selected' : '' }}>
+                                            New Build Handover Inspection
+                                        </option>
+                                        <option value="Apartment Building Inspection" {{ old('service_type') == 'Apartment Building Inspection' ? 'selected' : '' }}>
+                                            Apartment Building Inspection
+                                        </option>
+                                        <option value="Rising Damp Inspection" {{ old('service_type') == 'Rising Damp Inspection' ? 'selected' : '' }}>
+                                            Rising Damp Inspection
+                                        </option>
+                                        <option value="Pool Barrier Inspection" {{ old('service_type') == 'Pool Barrier Inspection' ? 'selected' : '' }}>
+                                            Pool Barrier Inspection
+                                        </option>
+                                        <option value="Dilapidation Inspection" {{ old('service_type') == 'Dilapidation Inspection' ? 'selected' : '' }}>
+                                            Dilapidation Inspection
+                                        </option>
+                                        <option value="Vendor Inspection" {{ old('service_type') == 'Vendor Inspection' ? 'selected' : '' }}>
+                                            Vendor Inspection
+                                        </option>
+                                        <option value="Builders Warranty Inspection" {{ old('service_type') == 'Builders Warranty Inspection' ? 'selected' : '' }}>
+                                            Builders Warranty Inspection
+                                        </option>
                                     @endif
                                 </select>
                                 @error('service_type')

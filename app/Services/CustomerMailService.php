@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Booking;
 use App\Models\ContactMessage;
+use App\Models\InspectionAgreement;
 use App\Models\QuoteRequest;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
@@ -16,8 +17,8 @@ class CustomerMailService
     public static function getFromAddress(): string
     {
         $from = config('mail.from.address');
-        if (empty($from) || $from === 'hello@example.com') {
-            return config('mail.mailers.smtp.username') ?: 'info@premiumbuildinginspections.com.au';
+        if (empty($from) || $from === 'premiumbapi@gmail.com') {
+            return config('mail.mailers.smtp.username') ?: 'premiumbapi@gmail.com';
         }
         return $from;
     }
@@ -32,34 +33,57 @@ class CustomerMailService
 
     /**
      * Send automatic confirmation when customer submits an inspection booking.
+     * 1. Dispatches notification to Admin Team (premiumbapi@gmail.com).
+     * 2. Dispatches confirmation copy to the client.
      */
     public static function sendBookingConfirmation(Booking $booking): bool
     {
-        if (empty($booking->email)) {
-            return false;
-        }
-
         try {
-            $subject = 'Booking Request Received - Ref #' . $booking->id . ' - Premium Building & Pest Inspections';
             $fromAddress = self::getFromAddress();
             $fromName = self::getFromName();
+            $adminEmail = $fromAddress ?: 'premiumbapi@gmail.com';
+            $customerEmail = trim($booking->email ?? '');
+            $customerName = trim($booking->name ?? '') ?: 'Valued Client';
+            $refNumber = 'PBI-B' . str_pad($booking->id, 4, '0', STR_PAD_LEFT);
 
-            Mail::send('emails.booking-notification', [
+            // 1. Send Admin Notification to premiumbapi@gmail.com
+            $adminSubject = 'New Booking Request - Ref #' . $refNumber . ($booking->name ? (' - ' . $booking->name) : '') . ' - Premium Building & Pest Inspections';
+
+            Mail::send('emails.booking-admin-notification', [
                 'booking' => $booking,
-                'subjectLine' => $subject,
-                'introMessage' => 'Thank you for choosing Premium Building & Pest Inspections. We have received your booking request and our licensed inspection team is currently organizing your property inspection.',
-                'customMessage' => null,
-            ], function ($message) use ($booking, $subject, $fromAddress, $fromName) {
-                $message->to($booking->email, $booking->name)
+                'subjectLine' => $adminSubject,
+                'refNumber' => $refNumber,
+            ], function ($message) use ($adminEmail, $customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
+                $message->to($adminEmail, 'Ronak Gami')
                         ->from($fromAddress, $fromName)
-                        ->replyTo($fromAddress, $fromName)
-                        ->subject($subject);
+                        ->replyTo($customerEmail ?: $fromAddress, $customerName)
+                        ->subject($adminSubject);
             });
 
-            Log::info("Booking confirmation email sent to {$booking->email} for Booking #{$booking->id}");
+            Log::info("Booking admin notification sent for Booking #{$booking->id} to {$adminEmail}");
+
+            // 2. Send Customer Confirmation directly to Customer
+            if (!empty($customerEmail) && strtolower($customerEmail) !== strtolower($adminEmail)) {
+                $customerSubject = 'Booking Request Received - Ref #' . $booking->id . ' - Premium Building & Pest Inspections';
+
+                Mail::send('emails.booking-notification', [
+                    'booking' => $booking,
+                    'subjectLine' => $customerSubject,
+                    'introMessage' => 'Thank you for choosing Premium Building & Pest Inspections. We have received your booking request and our licensed inspection team is currently organizing your property inspection.',
+                    'customMessage' => null,
+                ], function ($message) use ($customerEmail, $customerName, $customerSubject, $fromAddress, $fromName) {
+                    $message->to($customerEmail, $customerName)
+                            ->from($fromAddress, $fromName)
+                            ->replyTo($fromAddress, $fromName)
+                            ->subject($customerSubject);
+                });
+
+                Log::info("Booking confirmation email sent to {$customerEmail} for Booking #{$booking->id}");
+            }
+
             return true;
         } catch (\Throwable $e) {
-            Log::error("Failed to send booking confirmation email to {$booking->email}: " . $e->getMessage());
+            Log::error("Failed to send booking notification emails for Booking #{$booking->id}: " . $e->getMessage());
             return false;
         }
     }
@@ -201,7 +225,7 @@ class CustomerMailService
                 'quote' => $quote,
                 'subjectLine' => $adminSubject,
             ], function ($message) use ($adminEmail, $customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
-                $message->to($adminEmail, 'Admin Team')
+                $message->to($adminEmail, 'Ronak Gami')
                         ->from($fromAddress, $fromName)
                         ->replyTo($customerEmail ?: $fromAddress, $customerName)
                         ->subject($adminSubject);
@@ -395,6 +419,59 @@ class CustomerMailService
             return true;
         } catch (\Throwable $e) {
             Log::error("Failed to send reply email to {$contactMessage->email}: " . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Send automatic notification when a client submits & accepts an Inspection Agreement.
+     * 1. Sends admin notification to premiumbapi@gmail.com with all agreement details.
+     * 2. Sends confirmation email to client.
+     */
+    public static function sendAgreementNotification(InspectionAgreement $agreement): bool
+    {
+        try {
+            $fromAddress = self::getFromAddress();
+            $fromName = self::getFromName();
+            $adminEmail = $fromAddress ?: 'premiumbapi@gmail.com';
+            $customerEmail = trim($agreement->email ?? '');
+            $customerName = trim($agreement->name ?? '') ?: 'Valued Client';
+
+            // 1. Send Admin Notification to premiumbapi@gmail.com
+            $adminSubject = 'New Inspection Agreement Submitted - ' . ($agreement->name ?: trim($agreement->first_name . ' ' . $agreement->last_name));
+
+            Mail::send('emails.agreement-admin-notification', [
+                'agreement' => $agreement,
+                'subjectLine' => $adminSubject,
+            ], function ($message) use ($adminEmail, $customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
+                $message->to($adminEmail, 'Ronak Gami')
+                        ->from($fromAddress, $fromName)
+                        ->replyTo($customerEmail ?: $fromAddress, $customerName)
+                        ->subject($adminSubject);
+            });
+
+            Log::info("Inspection agreement admin notification dispatched for Agreement #{$agreement->id} to {$adminEmail}");
+
+            // 2. Send Customer Confirmation directly to Customer
+            if (!empty($customerEmail) && strtolower($customerEmail) !== strtolower($adminEmail)) {
+                $customerSubject = 'Pre-Engagement Inspection Agreement Confirmation - Ref #' . $agreement->reference_code . ' - Premium Building & Pest Inspections';
+
+                Mail::send('emails.agreement-customer-notification', [
+                    'agreement' => $agreement,
+                    'subjectLine' => $customerSubject,
+                ], function ($message) use ($customerEmail, $customerName, $customerSubject, $fromAddress, $fromName) {
+                    $message->to($customerEmail, $customerName)
+                            ->from($fromAddress, $fromName)
+                            ->replyTo($fromAddress, $fromName)
+                            ->subject($customerSubject);
+                });
+
+                Log::info("Inspection agreement confirmation dispatched to client {$customerEmail} for Agreement #{$agreement->id}");
+            }
+
+            return true;
+        } catch (\Throwable $e) {
+            Log::error("Failed to dispatch agreement notification for Agreement #{$agreement->id}: " . $e->getMessage());
             return false;
         }
     }

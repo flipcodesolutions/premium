@@ -1164,8 +1164,44 @@
                         form.submit();
                     }
                 });
+            } else {
+                // Standard form submissions (Create, Edit, Save, etc.)
+                const method = (form.getAttribute('method') || 'GET').toUpperCase();
+                if (method === 'POST' && !form.dataset.submitting) {
+                    if (form.checkValidity && !form.checkValidity()) {
+                        return;
+                    }
+                    form.dataset.submitting = 'true';
+                    const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+                    if (submitBtn) {
+                        submitBtn.classList.add('disabled');
+                        if (!submitBtn.querySelector('.spinner-border')) {
+                            submitBtn.insertAdjacentHTML('afterbegin', '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>');
+                        }
+                    }
+                    Swal.fire({
+                        title: 'Saving...',
+                        text: 'Please wait while your data is being processed.',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                }
             }
         }, true);
+
+        // Reset Swal on pageshow if navigating back
+        window.addEventListener('pageshow', function () {
+            if (typeof Swal !== 'undefined' && Swal.isVisible()) {
+                Swal.close();
+            }
+            const submittingForms = document.querySelectorAll('form[data-submitting="true"]');
+            submittingForms.forEach(function (f) {
+                delete f.dataset.submitting;
+            });
+        });
     </script>
     @yield('scripts')
     @stack('scripts')

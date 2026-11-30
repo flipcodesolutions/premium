@@ -17,6 +17,7 @@ class QuoteRequest extends Model
         'phone',
         'property_address',
         'service_type',
+        'inspection_date',
         'message',
         'quote_amount',
         'quote_description',

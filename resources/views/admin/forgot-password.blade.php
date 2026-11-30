@@ -810,9 +810,12 @@
 
         if (forgotForm && submitBtn && submitBtnText) {
             forgotForm.addEventListener('submit', function () {
+                if (!forgotForm.checkValidity()) {
+                    return;
+                }
                 submitBtn.disabled = true;
                 submitBtn.style.opacity = '0.85';
-                submitBtnText.textContent = 'Dispatching Link...';
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Dispatching Link...';
             });
         }
     </script>

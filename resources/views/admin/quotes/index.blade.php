@@ -121,6 +121,23 @@
                         </td>
                         <td>
                             <span class="badge bg-light text-dark border">{{ $quote->service_type ?? 'General' }}</span>
+                            @php
+                                $rowDate = null;
+                                if (!empty($quote->inspection_date)) {
+                                    try {
+                                        $rowDate = \Carbon\Carbon::parse($quote->inspection_date)->format('d M Y');
+                                    } catch (\Throwable $e) {}
+                                } elseif (!empty($quote->message) && preg_match('/Preferred Inspection Date:\s*([^\r\n]+)/i', $quote->message, $rm)) {
+                                    try {
+                                        $rowDate = \Carbon\Carbon::parse(trim($rm[1]))->format('d M Y');
+                                    } catch (\Throwable $e) {}
+                                }
+                            @endphp
+                            @if($rowDate)
+                                <div class="small text-muted mt-1" style="font-size: 0.75rem;" title="Preferred Inspection Date">
+                                    <i class="bi bi-calendar-event me-1 text-primary"></i>{{ $rowDate }}
+                                </div>
+                            @endif
                         </td>
                         <td>
                             <div class="small text-dark" style="min-width: 150px; max-width: 250px; word-break: break-word;">

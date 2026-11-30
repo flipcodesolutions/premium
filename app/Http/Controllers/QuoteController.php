@@ -49,14 +49,6 @@ class QuoteController extends Controller
             $request->merge(['service_type' => $knownServices[$serviceType]]);
         }
 
-        if ($request->filled('inspection_date')) {
-            $dateNote = "Preferred Inspection Date: " . $request->input('inspection_date');
-            $existingMsg = $request->input('message');
-            $request->merge([
-                'message' => $existingMsg ? ($existingMsg . "\n\n" . $dateNote) : $dateNote,
-            ]);
-        }
-
         $validated = $request->validate([
             'name' => [
                 'required',
@@ -89,6 +81,11 @@ class QuoteController extends Controller
                 'max:255',
             ],
 
+            'inspection_date' => [
+                'nullable',
+                'date',
+            ],
+
             'message' => [
                 'nullable',
                 'string',
@@ -102,15 +99,26 @@ class QuoteController extends Controller
             'phone.regex' => 'The field accepts only numbers and phone characters (#, -, *, etc).',
         ]);
 
-        $quote = QuoteRequest::create([
+        $quoteData = [
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'property_address' => $validated['property_address'] ?? 'Not specified',
             'service_type' => $validated['service_type'] ?? 'General Inspection',
+            'inspection_date' => $validated['inspection_date'] ?? null,
             'message' => $validated['message'] ?? null,
             'status' => 'pending',
-        ]);
+        ];
+
+        try {
+            $quote = QuoteRequest::create($quoteData);
+        } catch (\Throwable $e) {
+            unset($quoteData['inspection_date']);
+            $quote = QuoteRequest::create($quoteData);
+            if (!empty($validated['inspection_date'])) {
+                $quote->inspection_date = $validated['inspection_date'];
+            }
+        }
 
         if (!empty($quote->email)) {
             CustomerMailService::sendQuoteConfirmation($quote);

@@ -49,7 +49,7 @@ class InspectionAgreementController extends Controller
             'status' => 'confirmed',
         ]);
 
-        InspectionAgreement::create([
+        $agreement = InspectionAgreement::create([
             'booking_id' => $booking->id,
             'first_name' => $validated['first_name'],
             'last_name' => $validated['last_name'],
@@ -67,9 +67,8 @@ class InspectionAgreementController extends Controller
             'notes' => $notes,
         ]);
 
-        if (!empty($booking->email)) {
-            CustomerMailService::sendBookingConfirmation($booking);
-        }
+        // Send formal notifications (to premiumbapi@gmail.com and client)
+        CustomerMailService::sendAgreementNotification($agreement);
 
         return redirect()
             ->route('inspection.agreement')

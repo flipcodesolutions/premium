@@ -97,9 +97,8 @@ class BookingController extends Controller
             'status' => 'pending',
         ]);
 
-        if (!empty($booking->email)) {
-            CustomerMailService::sendBookingConfirmation($booking);
-        }
+        // Send email notifications (to premiumbapi@gmail.com and client)
+        CustomerMailService::sendBookingConfirmation($booking);
 
         return redirect()
             ->back()

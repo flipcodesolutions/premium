@@ -1180,6 +1180,188 @@
                 font-size: 15px;
             }
         }
+
+        /* =====================================================
+           GLOBAL FORM SUBMISSION LOADER STYLES
+        ====================================================== */
+        .pbi-form-loader-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 999999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            box-sizing: border-box;
+        }
+
+        .pbi-form-loader-backdrop {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(5, 33, 63, 0.76);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            animation: pbiFadeIn 0.25s ease-out forwards;
+        }
+
+        .pbi-form-loader-card {
+            position: relative;
+            z-index: 2;
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 2.25rem 2rem;
+            width: 100%;
+            max-width: 440px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(72, 169, 0, 0.15);
+            animation: pbiPopIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .pbi-loader-graphic {
+            position: relative;
+            width: 84px;
+            height: 84px;
+            margin: 0 auto 1.4rem auto;
+        }
+
+        .pbi-loader-spinner-outer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 3.5px solid rgba(72, 169, 0, 0.15);
+            border-top-color: #48A900;
+            border-right-color: #48A900;
+            animation: pbiSpin 1s linear infinite;
+        }
+
+        .pbi-loader-spinner-inner {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            border: 3px solid rgba(5, 33, 63, 0.12);
+            border-bottom-color: #05213F;
+            border-left-color: #05213F;
+            animation: pbiSpinReverse 1.4s linear infinite;
+        }
+
+        .pbi-loader-center-icon {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #48A900;
+            font-size: 1.85rem;
+            animation: pbiPulse 2s ease-in-out infinite;
+        }
+
+        .pbi-loader-title {
+            color: #05213F;
+            font-size: 1.35rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            letter-spacing: -0.01em;
+        }
+
+        .pbi-loader-subtitle {
+            color: #475569;
+            font-size: 0.925rem;
+            line-height: 1.5;
+            margin-bottom: 1.4rem;
+        }
+
+        .pbi-loader-progress-track {
+            width: 100%;
+            height: 5px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 1.1rem;
+        }
+
+        .pbi-loader-progress-bar {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 45%;
+            background: linear-gradient(90deg, #48A900, #73cf2b);
+            border-radius: 999px;
+            animation: pbiIndeterminate 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .pbi-loader-footer-badge {
+            display: inline-flex;
+            align-items: center;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #64748b;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 0.35rem 0.85rem;
+            border-radius: 999px;
+        }
+
+        @keyframes pbiFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes pbiPopIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes pbiSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pbiSpinReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes pbiPulse {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        @keyframes pbiIndeterminate {
+            0% { left: -45%; width: 45%; }
+            50% { left: 35%; width: 60%; }
+            100% { left: 100%; width: 45%; }
+        }
+
+        .btn-is-submitting {
+            pointer-events: none !important;
+            cursor: not-allowed !important;
+            position: relative !important;
+            opacity: 0.85 !important;
+        }
     </style>
 
 
@@ -1226,6 +1408,30 @@
 
     @include('components.quick-quote-modal')
 
+
+    <!-- =====================================================
+         GLOBAL FORM SUBMISSION LOADER OVERLAY
+    ====================================================== -->
+    <div id="pbi-form-loader-overlay" class="pbi-form-loader-overlay" role="dialog" aria-modal="true" aria-label="Loading" style="display: none;">
+        <div class="pbi-form-loader-backdrop"></div>
+        <div class="pbi-form-loader-card">
+            <div class="pbi-loader-graphic">
+                <div class="pbi-loader-spinner-outer"></div>
+                <div class="pbi-loader-spinner-inner"></div>
+                <div class="pbi-loader-center-icon">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+            </div>
+            <h4 class="pbi-loader-title" id="pbi-loader-title">Submitting Your Request...</h4>
+            <p class="pbi-loader-subtitle" id="pbi-loader-subtitle">Please wait a moment while we process your details.</p>
+            <div class="pbi-loader-progress-track">
+                <div class="pbi-loader-progress-bar"></div>
+            </div>
+            <div class="pbi-loader-footer-badge">
+                <i class="bi bi-lock-fill me-1"></i> Secure 256-Bit SSL Encrypted Submission
+            </div>
+        </div>
+    </div>
 
     <!-- =====================================================
          SCROLL TO TOP
@@ -1452,6 +1658,145 @@
     <!-- =====================================================
          PAGE SPECIFIC JS
     ====================================================== -->
+
+
+    <!-- =====================================================
+         GLOBAL FORM SUBMISSION LOADER SCRIPT
+    ====================================================== -->
+    <script>
+        window.showGlobalFormLoader = function (customTitle, customSubtitle, submitBtn) {
+            const overlay = document.getElementById('pbi-form-loader-overlay');
+            if (overlay) {
+                const titleEl = document.getElementById('pbi-loader-title');
+                const subEl = document.getElementById('pbi-loader-subtitle');
+                if (titleEl && customTitle) titleEl.textContent = customTitle;
+                if (subEl && customSubtitle) subEl.textContent = customSubtitle;
+                overlay.style.display = 'flex';
+            }
+
+            if (submitBtn) {
+                if (!submitBtn.dataset.originalContent) {
+                    submitBtn.dataset.originalContent = submitBtn.innerHTML;
+                }
+                const currentWidth = submitBtn.offsetWidth;
+                if (currentWidth > 0 && !submitBtn.style.minWidth) {
+                    submitBtn.style.minWidth = currentWidth + 'px';
+                }
+                submitBtn.classList.add('btn-is-submitting');
+
+                if (!submitBtn.querySelector('.spinner-border')) {
+                    const txt = submitBtn.textContent.trim();
+                    const actionLabel = txt.length > 0 ? (txt.endsWith('...') ? txt : txt + '...') : 'Submitting...';
+                    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true" style="width: 1rem; height: 1rem; border-width: 0.15em;"></span>' + actionLabel;
+                }
+            }
+        };
+
+        window.hideGlobalFormLoader = function (submitBtn) {
+            const overlay = document.getElementById('pbi-form-loader-overlay');
+            if (overlay) {
+                overlay.style.display = 'none';
+            }
+
+            const activeBtns = document.querySelectorAll('.btn-is-submitting');
+            activeBtns.forEach(function (btn) {
+                btn.classList.remove('btn-is-submitting');
+                btn.disabled = false;
+                btn.style.minWidth = '';
+                if (btn.dataset.originalContent) {
+                    btn.innerHTML = btn.dataset.originalContent;
+                    delete btn.dataset.originalContent;
+                }
+            });
+
+            if (submitBtn) {
+                submitBtn.classList.remove('btn-is-submitting');
+                submitBtn.disabled = false;
+                submitBtn.style.minWidth = '';
+                if (submitBtn.dataset.originalContent) {
+                    submitBtn.innerHTML = submitBtn.dataset.originalContent;
+                    delete submitBtn.dataset.originalContent;
+                }
+            }
+
+            const submittingForms = document.querySelectorAll('form[data-submitting="true"]');
+            submittingForms.forEach(function (f) {
+                delete f.dataset.submitting;
+            });
+        };
+
+        document.addEventListener('submit', function (e) {
+            const form = e.target;
+            if (!form || form.tagName !== 'FORM') return;
+
+            // Ignore GET forms (e.g. search bars) unless explicitly tagged
+            const method = (form.getAttribute('method') || 'GET').toUpperCase();
+            if (method === 'GET' && !form.hasAttribute('data-loader')) return;
+
+            // Skip forms with data-no-loader
+            if (form.classList.contains('no-loader') || form.hasAttribute('data-no-loader')) return;
+
+            // Check HTML5 validity
+            if (form.checkValidity && !form.checkValidity()) {
+                return;
+            }
+
+            // Prevent multiple submissions
+            if (form.dataset.submitting === 'true') {
+                e.preventDefault();
+                return;
+            }
+
+            // Find submit button
+            let submitBtn = null;
+            if (document.activeElement && document.activeElement.form === form && (document.activeElement.type === 'submit' || document.activeElement.tagName === 'BUTTON')) {
+                submitBtn = document.activeElement;
+            } else {
+                submitBtn = form.querySelector('button[type="submit"], input[type="submit"], .agreement-submit-btn, .st-submit, .pbi-btn, .btn-quick-quote');
+            }
+
+            setTimeout(function () {
+                // If an AJAX listener called e.preventDefault() and did not request ajax-loader, ignore
+                if (e.defaultPrevented && !form.dataset.ajaxLoader) {
+                    return;
+                }
+
+                form.dataset.submitting = 'true';
+
+                // Determine appropriate title & subtitle
+                const action = (form.getAttribute('action') || window.location.pathname).toLowerCase();
+                let title = 'Submitting Your Request...';
+                let subtitle = 'Please wait a moment while we process your details.';
+
+                if (action.includes('agreement')) {
+                    title = 'Submitting Inspection Agreement...';
+                    subtitle = 'Please wait while we record your agreement acceptance.';
+                } else if (action.includes('booking') || action.includes('book-inspection')) {
+                    title = 'Submitting Booking Request...';
+                    subtitle = 'Please wait while we process your inspection booking.';
+                } else if (action.includes('quote')) {
+                    title = 'Submitting Quote Request...';
+                    subtitle = 'Please wait while we prepare your inspection quote.';
+                } else if (action.includes('contact') || action.includes('message')) {
+                    title = 'Sending Your Message...';
+                    subtitle = 'Please wait while we send your enquiry to our team.';
+                }
+
+                window.showGlobalFormLoader(title, subtitle, submitBtn);
+
+                if (submitBtn) {
+                    setTimeout(function () {
+                        submitBtn.disabled = true;
+                    }, 40);
+                }
+            }, 10);
+        }, false);
+
+        // Reset if navigating back or restored from bfcache
+        window.addEventListener('pageshow', function () {
+            window.hideGlobalFormLoader();
+        });
+    </script>
 
     @stack('scripts')
 

@@ -842,7 +842,15 @@ document.addEventListener('DOMContentLoaded', function () {
         const originalBtnText = submitBtn ? submitBtn.innerHTML : 'Get My Quote';
         if (submitBtn) {
             submitBtn.disabled = true;
-            submitBtn.innerHTML = 'Sending...';
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Sending...';
+        }
+
+        if (typeof window.showGlobalFormLoader === 'function') {
+            window.showGlobalFormLoader(
+                'Submitting Quote Request...',
+                'Please wait while we process your details securely.',
+                submitBtn
+            );
         }
 
         const formData = new FormData(form);
@@ -883,6 +891,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (submitError) submitError.style.display = 'flex';
         })
         .finally(() => {
+            if (typeof window.hideGlobalFormLoader === 'function') {
+                window.hideGlobalFormLoader(submitBtn);
+            }
             if (submitBtn) {
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalBtnText;
