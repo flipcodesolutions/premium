@@ -51,8 +51,8 @@
                         @endif
                     </h5>
                     <small class="text-muted">
-                        Accepted by client on {{ $agreement->accepted_at ? $agreement->accepted_at->format('d M Y, h:i A') : $agreement->created_at->format('d M Y, h:i A') }}
-                        ({{ ($agreement->accepted_at ?? $agreement->created_at)->diffForHumans() }})
+                        Accepted by client on {{ $agreement->accepted_at_australia ? $agreement->accepted_at_australia->format('d M Y, h:i A T') : 'N/A' }}
+                        (Australian Time &bull; {{ ($agreement->accepted_at ?? $agreement->created_at)->diffForHumans() }})
                     </small>
                 </div>
             </div>
@@ -188,7 +188,7 @@
                         <div class="col-md-4">
                             <div class="text-muted">Accepted At:</div>
                             <div class="fw-semibold text-dark">
-                                {{ $agreement->accepted_at ? $agreement->accepted_at->format('l, d F Y - h:i:s A') : $agreement->created_at->format('l, d F Y - h:i:s A') }}
+                                {{ $agreement->accepted_at_australia ? $agreement->accepted_at_australia->format('l, d F Y - h:i:s A T') : 'N/A' }}
                             </div>
                         </div>
                         <div class="col-md-4">

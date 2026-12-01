@@ -32,8 +32,82 @@ class CustomerMailService
     }
 
     /**
+     * Get all admin/company email addresses that should receive website notifications & copies.
+     *
+     * @return array<int, string>
+     */
+    public static function getAdminEmails(): array
+    {
+        $configured = config('mail.admin_emails', []);
+        if (!is_array($configured)) {
+            $configured = [];
+        }
+
+        $candidates = array_merge(
+            [self::getFromAddress()],
+            $configured,
+            ['premiumbapi@gmail.com', 'premiumbapimelbourne@gmail.com']
+        );
+
+        $unique = [];
+        $seenLower = [];
+        foreach ($candidates as $email) {
+            $clean = trim((string) $email);
+            if ($clean === '' || !filter_var($clean, FILTER_VALIDATE_EMAIL)) {
+                continue;
+            }
+            $lower = strtolower($clean);
+            if (!in_array($lower, $seenLower, true)) {
+                $seenLower[] = $lower;
+                $unique[] = $clean;
+            }
+        }
+
+        return $unique;
+    }
+
+    /**
+     * Check if an email belongs to the admin/company recipient list.
+     */
+    public static function isAdminEmail(?string $email): bool
+    {
+        $clean = strtolower(trim((string) $email));
+        if ($clean === '') {
+            return false;
+        }
+
+        return in_array($clean, array_map('strtolower', self::getAdminEmails()), true);
+    }
+
+    /**
+     * Attach all admin recipients as To addresses on an admin notification email.
+     */
+    public static function applyAdminRecipients($message, string $adminName = 'Ronak Gami'): void
+    {
+        foreach (self::getAdminEmails() as $adminEmail) {
+            $message->to($adminEmail, $adminName);
+        }
+    }
+
+    /**
+     * Attach all admin emails as BCC copies on outgoing customer emails.
+     */
+    public static function applyAdminBcc($message, ?string $excludeEmail = null): void
+    {
+        $excludeLower = strtolower(trim((string) $excludeEmail));
+        $fromName = self::getFromName();
+
+        foreach (self::getAdminEmails() as $adminEmail) {
+            if ($excludeLower !== '' && strtolower($adminEmail) === $excludeLower) {
+                continue;
+            }
+            $message->bcc($adminEmail, $fromName);
+        }
+    }
+
+    /**
      * Send automatic confirmation when customer submits an inspection booking.
-     * 1. Dispatches notification to Admin Team (premiumbapi@gmail.com).
+     * 1. Dispatches notification to Admin Team (premiumbapi@gmail.com & premiumbapimelbourne@gmail.com).
      * 2. Dispatches confirmation copy to the client.
      */
     public static function sendBookingConfirmation(Booking $booking): bool
@@ -41,30 +115,30 @@ class CustomerMailService
         try {
             $fromAddress = self::getFromAddress();
             $fromName = self::getFromName();
-            $adminEmail = $fromAddress ?: 'premiumbapi@gmail.com';
+            $adminEmails = self::getAdminEmails();
             $customerEmail = trim($booking->email ?? '');
             $customerName = trim($booking->name ?? '') ?: 'Valued Client';
             $refNumber = 'PBI-B' . str_pad($booking->id, 4, '0', STR_PAD_LEFT);
 
-            // 1. Send Admin Notification to premiumbapi@gmail.com
-            $adminSubject = 'New Booking Request - Ref #' . $refNumber . ($booking->name ? (' - ' . $booking->name) : '') . ' - Premium Building & Pest Inspections';
+            // 1. Send Admin Notification to all admin addresses
+            $adminSubject = 'New Booking Request' . ($booking->name ? (' - ' . $booking->name) : '') . ' - Premium Building & Pest Inspections';
 
             Mail::send('emails.booking-admin-notification', [
                 'booking' => $booking,
                 'subjectLine' => $adminSubject,
                 'refNumber' => $refNumber,
-            ], function ($message) use ($adminEmail, $customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
-                $message->to($adminEmail, 'Ronak Gami')
-                        ->from($fromAddress, $fromName)
+            ], function ($message) use ($customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
+                self::applyAdminRecipients($message, 'Ronak Gami');
+                $message->from($fromAddress, $fromName)
                         ->replyTo($customerEmail ?: $fromAddress, $customerName)
                         ->subject($adminSubject);
             });
 
-            Log::info("Booking admin notification sent for Booking #{$booking->id} to {$adminEmail}");
+            Log::info("Booking admin notification sent for Booking #{$booking->id} to " . implode(', ', $adminEmails));
 
             // 2. Send Customer Confirmation directly to Customer
-            if (!empty($customerEmail) && strtolower($customerEmail) !== strtolower($adminEmail)) {
-                $customerSubject = 'Booking Request Received - Ref #' . $booking->id . ' - Premium Building & Pest Inspections';
+            if (!empty($customerEmail) && !self::isAdminEmail($customerEmail)) {
+                $customerSubject = 'Booking Request Received - Premium Building & Pest Inspections';
 
                 Mail::send('emails.booking-notification', [
                     'booking' => $booking,
@@ -116,10 +190,12 @@ class CustomerMailService
                 'introMessage' => $intro,
                 'customMessage' => $customNote,
             ], function ($message) use ($booking, $subject, $fromAddress, $fromName) {
-                $message->to(trim($booking->email), $booking->name)
+                $recipient = trim($booking->email);
+                $message->to($recipient, $booking->name)
                         ->from($fromAddress, $fromName)
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
+                self::applyAdminBcc($message, $recipient);
             });
 
             Log::info("Booking status update ({$booking->status}) email sent to {$booking->email}");
@@ -153,10 +229,12 @@ class CustomerMailService
                 'introMessage' => $intro,
                 'customMessage' => $customNote ?? 'Please retain this document for your official records and building compliance verification. If you have any questions or require further clarification, do not hesitate to contact our office.',
             ], function ($message) use ($booking, $subject, $fromAddress, $fromName) {
-                $message->to(trim($booking->email), $booking->name)
+                $recipient = trim($booking->email);
+                $message->to($recipient, $booking->name)
                         ->from($fromAddress, $fromName)
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
+                self::applyAdminBcc($message, $recipient);
             });
 
             Log::info("Inspection report notification sent to {$booking->email} for Booking #{$booking->id}");
@@ -192,10 +270,12 @@ class CustomerMailService
                     'Booking Status' => ucfirst($booking->status),
                 ],
             ], function ($message) use ($booking, $subject, $fromAddress, $fromName) {
-                $message->to($booking->email, $booking->name)
+                $recipient = trim($booking->email);
+                $message->to($recipient, $booking->name)
                         ->from($fromAddress, $fromName)
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
+                self::applyAdminBcc($message, $recipient);
             });
 
             Log::info("Custom admin email sent to booking customer {$booking->email}");
@@ -214,26 +294,26 @@ class CustomerMailService
         try {
             $fromAddress = self::getFromAddress();
             $fromName = self::getFromName();
-            $adminEmail = $fromAddress;
+            $adminEmails = self::getAdminEmails();
             $customerEmail = trim($quote->email ?? '');
             $customerName = trim($quote->name ?? '') ?: 'Valued Client';
 
-            // 1. Send Admin Notification to Admin Team
-            $adminSubject = 'New Quote Request - Ref #' . $quote->id . ($quote->name ? (' - ' . $quote->name) : '') . ' - Premium Building & Pest Inspections';
+            // 1. Send Admin Notification to all admin addresses
+            $adminSubject = 'New Quote Request' . ($quote->name ? (' - ' . $quote->name) : '') . ' - Premium Building & Pest Inspections';
 
             Mail::send('emails.quote-admin-notification', [
                 'quote' => $quote,
                 'subjectLine' => $adminSubject,
-            ], function ($message) use ($adminEmail, $customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
-                $message->to($adminEmail, 'Ronak Gami')
-                        ->from($fromAddress, $fromName)
+            ], function ($message) use ($customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
+                self::applyAdminRecipients($message, 'Ronak Gami');
+                $message->from($fromAddress, $fromName)
                         ->replyTo($customerEmail ?: $fromAddress, $customerName)
                         ->subject($adminSubject);
             });
 
             // 2. Send Customer Confirmation directly to Customer (addressing "Hello {name}")
-            if (!empty($customerEmail) && strtolower($customerEmail) !== strtolower($adminEmail)) {
-                $customerSubject = 'Thank you for your Quote Request - Ref #' . $quote->id . ' - Premium Building & Pest Inspections';
+            if (!empty($customerEmail) && !self::isAdminEmail($customerEmail)) {
+                $customerSubject = 'Thank you for your Quote Request - Premium Building & Pest Inspections';
 
                 Mail::send('emails.quote-notification', [
                     'quote' => $quote,
@@ -248,7 +328,7 @@ class CustomerMailService
                 });
             }
 
-            Log::info("Quote confirmation notification sent for Quote #{$quote->id} to {$adminEmail}");
+            Log::info("Quote confirmation notification sent for Quote #{$quote->id} to " . implode(', ', $adminEmails));
             return true;
         } catch (\Throwable $e) {
             Log::error("Failed to send quote confirmation for Quote #{$quote->id}: " . $e->getMessage());
@@ -295,10 +375,8 @@ class CustomerMailService
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
 
-                // Also BCC company email so the admin always has a record and delivery confirmation
-                if (strtolower($recipientEmail) !== strtolower($fromAddress)) {
-                    $message->bcc($fromAddress, $fromName);
-                }
+                // Also BCC company emails so all admins always have a record and delivery confirmation
+                self::applyAdminBcc($message, $recipientEmail);
             });
 
             Log::info("Quote status email sent to {$recipientEmail} for Quote #{$quote->id} (Status: {$quote->status})");
@@ -334,10 +412,12 @@ class CustomerMailService
                     'Status' => ucfirst($quote->status),
                 ],
             ], function ($message) use ($quote, $subject, $fromAddress, $fromName) {
-                $message->to($quote->email, $quote->name)
+                $recipient = trim($quote->email);
+                $message->to($recipient, $quote->name)
                         ->from($fromAddress, $fromName)
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
+                self::applyAdminBcc($message, $recipient);
             });
 
             Log::info("Custom quote email sent to {$quote->email}");
@@ -369,13 +449,15 @@ class CustomerMailService
                 'messageContent' => "A copy of your message:\n\nSubject: {$contactMessage->subject}\n\n\"{$contactMessage->message}\"",
                 'referenceDetails' => [
                     'Inquiry Ref' => '#' . $contactMessage->id,
-                    'Date Received' => now()->format('d M Y, h:i A'),
+                    'Date Received' => $contactMessage->australian_received_time_with_tz,
                 ],
             ], function ($message) use ($contactMessage, $subject, $fromAddress, $fromName) {
-                $message->to($contactMessage->email, $contactMessage->name)
+                $recipient = trim($contactMessage->email);
+                $message->to($recipient, $contactMessage->name)
                         ->from($fromAddress, $fromName)
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
+                self::applyAdminBcc($message, $recipient);
             });
 
             Log::info("Contact confirmation email sent to {$contactMessage->email}");
@@ -409,10 +491,12 @@ class CustomerMailService
                     'Original Subject' => $contactMessage->subject,
                 ],
             ], function ($message) use ($contactMessage, $subject, $fromAddress, $fromName) {
-                $message->to($contactMessage->email, $contactMessage->name)
+                $recipient = trim($contactMessage->email);
+                $message->to($recipient, $contactMessage->name)
                         ->from($fromAddress, $fromName)
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
+                self::applyAdminBcc($message, $recipient);
             });
 
             Log::info("Admin reply email sent to {$contactMessage->email} for Message #{$contactMessage->id}");
@@ -433,28 +517,28 @@ class CustomerMailService
         try {
             $fromAddress = self::getFromAddress();
             $fromName = self::getFromName();
-            $adminEmail = $fromAddress ?: 'premiumbapi@gmail.com';
+            $adminEmails = self::getAdminEmails();
             $customerEmail = trim($agreement->email ?? '');
             $customerName = trim($agreement->name ?? '') ?: 'Valued Client';
 
-            // 1. Send Admin Notification to premiumbapi@gmail.com
+            // 1. Send Admin Notification to all admin addresses
             $adminSubject = 'New Inspection Agreement Submitted - ' . ($agreement->name ?: trim($agreement->first_name . ' ' . $agreement->last_name));
 
             Mail::send('emails.agreement-admin-notification', [
                 'agreement' => $agreement,
                 'subjectLine' => $adminSubject,
-            ], function ($message) use ($adminEmail, $customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
-                $message->to($adminEmail, 'Ronak Gami')
-                        ->from($fromAddress, $fromName)
+            ], function ($message) use ($customerEmail, $customerName, $adminSubject, $fromAddress, $fromName) {
+                self::applyAdminRecipients($message, 'Ronak Gami');
+                $message->from($fromAddress, $fromName)
                         ->replyTo($customerEmail ?: $fromAddress, $customerName)
                         ->subject($adminSubject);
             });
 
-            Log::info("Inspection agreement admin notification dispatched for Agreement #{$agreement->id} to {$adminEmail}");
+            Log::info("Inspection agreement admin notification dispatched for Agreement #{$agreement->id} to " . implode(', ', $adminEmails));
 
             // 2. Send Customer Confirmation directly to Customer
-            if (!empty($customerEmail) && strtolower($customerEmail) !== strtolower($adminEmail)) {
-                $customerSubject = 'Pre-Engagement Inspection Agreement Confirmation - Ref #' . $agreement->reference_code . ' - Premium Building & Pest Inspections';
+            if (!empty($customerEmail) && !self::isAdminEmail($customerEmail)) {
+                $customerSubject = 'Pre-Engagement Inspection Agreement Confirmation - Premium Building & Pest Inspections';
 
                 Mail::send('emails.agreement-customer-notification', [
                     'agreement' => $agreement,

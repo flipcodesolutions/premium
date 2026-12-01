@@ -38,7 +38,7 @@
                             <i class="bi bi-facebook"></i>
                         </a>
                         <a
-                            href="https://www.instagram.com/bpibuildingpestinspection"
+                            href="https://www.instagram.com/premium._.building?evlk=Y3Mzcnpidzk0cG9v"
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="Instagram"

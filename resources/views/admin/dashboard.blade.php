@@ -1037,7 +1037,7 @@
                         </td>
                         <td>
                             <small class="text-muted text-nowrap">
-                                <i class="bi bi-calendar3 me-1"></i>{{ $msg->created_at->format('d M Y, H:i') }}
+                                <i class="bi bi-calendar3 me-1"></i>{{ $msg->australian_received_time_with_tz }}
                             </small>
                         </td>
                         <td>

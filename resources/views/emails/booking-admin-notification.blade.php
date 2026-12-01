@@ -93,14 +93,22 @@
             @endif
             @if(!empty($booking->message))
                 <tr>
-                    <td class="label" style="padding: 8px 0; color: #64748b; font-weight: 700; font-size: 13.5px;">
+                    <td class="label" style="padding: 8px 0; color: #64748b; font-weight: 700; font-size: 13.5px; border-bottom: 1px dashed #edf2f7;">
                         Special Instructions:
                     </td>
-                    <td class="val" style="padding: 8px 0; color: #05213F; font-size: 14px; line-height: 1.6;">
+                    <td class="val" style="padding: 8px 0; color: #05213F; font-size: 14px; line-height: 1.6; border-bottom: 1px dashed #edf2f7;">
                         {{ $booking->message }}
                     </td>
                 </tr>
             @endif
+            <tr>
+                <td class="label" style="padding: 8px 0; color: #64748b; font-weight: 700; font-size: 13.5px;">
+                    Received Time:
+                </td>
+                <td class="val" style="padding: 8px 0; color: #05213F; font-weight: 600; font-size: 14px;">
+                    {{ $booking->australian_received_time_with_tz }}
+                </td>
+            </tr>
         </table>
     </div>
 

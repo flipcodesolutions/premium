@@ -111,7 +111,7 @@ class InspectionAgreementController extends Controller
         // Notify customer via email if requested
         if ($request->boolean('notify_customer') && !empty($agreement->email)) {
             try {
-                $subject = 'Inspection Agreement Status Update: ' . ucfirst($agreement->status) . ' - Ref #' . $agreement->reference_code;
+                $subject = 'Inspection Agreement Status Update: ' . ucfirst($agreement->status) . ' - Premium Building & Pest Inspections';
                 $fromAddress = CustomerMailService::getFromAddress();
                 $fromName = CustomerMailService::getFromName();
 
@@ -125,17 +125,22 @@ class InspectionAgreementController extends Controller
                         'service_type'     => $agreement->service_type,
                         'inspection_date'  => $agreement->accepted_at ? $agreement->accepted_at->toDateString() : now()->toDateString(),
                         'inspection_time'  => null,
-                        'status'           => $agreement->status,
-                        'message'          => $agreement->notes,
+                        'status'                           => $agreement->status,
+                        'message'                          => $agreement->notes,
+                        'australian_received_time_with_tz' => $agreement->accepted_at_australia
+                            ? $agreement->accepted_at_australia->format('d M Y, h:i A T')
+                            : $agreement->australian_received_time_with_tz,
                     ],
                     'subjectLine'   => $subject,
                     'introMessage'  => 'Your Pre-Engagement Inspection Agreement (Ref #' . $agreement->reference_code . ') status has been updated to: ' . strtoupper($agreement->status) . '.',
                     'customMessage' => $request->input('notes'),
                 ], function ($message) use ($agreement, $subject, $fromAddress, $fromName) {
-                    $message->to($agreement->email, $agreement->name)
+                    $recipient = trim($agreement->email);
+                    $message->to($recipient, $agreement->name)
                             ->from($fromAddress, $fromName)
                             ->replyTo($fromAddress, $fromName)
                             ->subject($subject);
+                    CustomerMailService::applyAdminBcc($message, $recipient);
                 });
             } catch (\Throwable $e) {
                 Log::error("Failed sending agreement status email to {$agreement->email}: " . $e->getMessage());
@@ -177,17 +182,22 @@ class InspectionAgreementController extends Controller
                     'service_type'     => $agreement->service_type,
                     'inspection_date'  => $agreement->accepted_at ? $agreement->accepted_at->toDateString() : now()->toDateString(),
                     'inspection_time'  => null,
-                    'status'           => $agreement->status,
-                    'message'          => $agreement->notes,
+                    'status'                           => $agreement->status,
+                    'message'                          => $agreement->notes,
+                    'australian_received_time_with_tz' => $agreement->accepted_at_australia
+                        ? $agreement->accepted_at_australia->format('d M Y, h:i A T')
+                        : $agreement->australian_received_time_with_tz,
                 ],
                 'subjectLine'   => $validated['subject'],
                 'introMessage'  => 'Message from Premium Building & Pest Inspections regarding your Inspection Agreement:',
                 'customMessage' => $validated['message'],
             ], function ($msg) use ($agreement, $validated, $fromAddress, $fromName) {
-                $msg->to($agreement->email, $agreement->name)
+                $recipient = trim($agreement->email);
+                $msg->to($recipient, $agreement->name)
                     ->from($fromAddress, $fromName)
                     ->replyTo($fromAddress, $fromName)
                     ->subject($validated['subject']);
+                CustomerMailService::applyAdminBcc($msg, $recipient);
             });
 
             return redirect()

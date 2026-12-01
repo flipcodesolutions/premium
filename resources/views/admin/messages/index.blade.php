@@ -96,7 +96,7 @@
                             </span>
                         </td>
                         <td>
-                            <small class="text-nowrap">{{ $msg->created_at->format('d M Y, H:i') }}</small>
+                            <small class="text-nowrap">{{ $msg->australian_received_time_with_tz }}</small>
                             <div class="text-muted" style="font-size: 0.72rem;">{{ $msg->created_at->diffForHumans() }}</div>
                         </td>
                         <td class="text-end">

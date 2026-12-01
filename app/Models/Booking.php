@@ -2,10 +2,12 @@
 
 namespace App\Models;
 
+use App\Traits\HasAustralianTimezone;
 use Illuminate\Database\Eloquent\Model;
 
 class Booking extends Model
 {
+    use HasAustralianTimezone;
     protected $fillable = [
         'name',
         'email',

@@ -44,7 +44,7 @@
         </div>
     </div>
 
-    <div style="margin-bottom: 22px; font-size: 14.5px; color: #1e293b;">
+    <div style="margin-bottom: 14px; font-size: 14.5px; color: #1e293b;">
         <span style="font-weight: 600; color: #334155; display: inline-block; min-width: 160px;">Agent Mobile Number:</span>
         <span style="display: inline-block; padding: 4px 10px; background-color: #f3f4f6; border: 1px solid #d1d5db; border-radius: 4px; color: #0f172a; font-weight: 600;">
             @if(!empty($agreement->agent_mobile))
@@ -54,6 +54,8 @@
             @endif
         </span>
     </div>
+
+    
 
     <p style="margin-top: 18px; margin-bottom: 14px; font-size: 14.5px; line-height: 1.6; color: #334155;">
         The client has reviewed and agreed to the inspection terms and conditions.

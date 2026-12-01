@@ -86,7 +86,7 @@
         <div class="row g-4">
             <!-- Left Form Column -->
             <div class="col-lg-8">
-                <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border hover-lift" data-aos="fade-right" data-aos-duration="800">
+                <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border hover-lift booking-form-card" data-aos="fade-right" data-aos-duration="800">
                     <div class="d-flex align-items-center gap-2 mb-4 pb-3 border-bottom">
                         <i class="bi bi-calendar2-check-fill fs-3" style="color: #48A900;"></i>
                         <div>
@@ -112,7 +112,7 @@
                                     Full Name <span class="text-danger">*</span>
                                 </label>
                                 <input type="text"
-                                       class="form-control form-control-lg @error('name') is-invalid @enderror"
+                                       class="form-control @error('name') is-invalid @enderror"
                                        id="name"
                                        name="name"
                                        value="{{ old('name') }}"
@@ -129,7 +129,7 @@
                                     Phone Number <span class="text-danger">*</span>
                                 </label>
                                 <input type="tel"
-                                       class="form-control form-control-lg @error('phone') is-invalid @enderror"
+                                       class="form-control @error('phone') is-invalid @enderror"
                                        id="phone"
                                        name="phone"
                                        value="{{ old('phone') }}"
@@ -146,7 +146,7 @@
                                     Email Address <span class="text-danger">*</span> <span class="text-muted fw-normal">(For receiving booking confirmation & report)</span>
                                 </label>
                                 <input type="email"
-                                       class="form-control form-control-lg @error('email') is-invalid @enderror"
+                                       class="form-control @error('email') is-invalid @enderror"
                                        id="email"
                                        name="email"
                                        value="{{ old('email') }}"
@@ -170,7 +170,7 @@
                                     Property Address to Inspect <span class="text-danger">*</span>
                                 </label>
                                 <input type="text"
-                                       class="form-control form-control-lg @error('property_address') is-invalid @enderror"
+                                       class="form-control @error('property_address') is-invalid @enderror"
                                        id="property_address"
                                        name="property_address"
                                        value="{{ old('property_address') }}"
@@ -186,7 +186,7 @@
                                 <label for="service_type" class="form-label fw-semibold small text-secondary">
                                     Type of Inspection Required <span class="text-danger">*</span>
                                 </label>
-                                <select class="form-select form-select-lg @error('service_type') is-invalid @enderror"
+                                <select class="form-select @error('service_type') is-invalid @enderror"
                                         id="service_type"
                                         name="service_type"
                                         required>
@@ -245,7 +245,7 @@
                                     Preferred Inspection Date
                                 </label>
                                 <input type="date"
-                                       class="form-control form-control-lg @error('inspection_date') is-invalid @enderror"
+                                       class="form-control @error('inspection_date') is-invalid @enderror"
                                        id="inspection_date"
                                        name="inspection_date"
                                        min="{{ date('Y-m-d') }}"
@@ -261,7 +261,7 @@
                                     Preferred Time (Approx.)
                                 </label>
                                 <input type="time"
-                                       class="form-control form-control-lg @error('inspection_time') is-invalid @enderror"
+                                       class="form-control @error('inspection_time') is-invalid @enderror"
                                        id="inspection_time"
                                        name="inspection_time"
                                        value="{{ old('inspection_time', '10:00') }}">
@@ -288,7 +288,7 @@
 
                         <!-- Submit Button -->
                         <button type="submit" 
-                                class="btn w-100 py-3 text-white fw-bold fs-5 rounded-3 shadow btn-glow"
+                                class="btn w-100 py-2 text-white fw-bold fs-6 rounded-3 shadow btn-glow"
                                 style="background-color: #48A900; border: none; transition: background-color 0.2s;">
                             <i class="bi bi-calendar-check me-2"></i> Submit Inspection Booking
                         </button>
@@ -341,5 +341,23 @@
         </div>
     </div>
 </section>
+
+@push('styles')
+<style>
+    .booking-form-card .form-control,
+    .booking-form-card .form-select {
+        font-size: 0.9rem;
+        padding: 0.55rem 0.85rem;
+    }
+
+    .booking-form-card .form-control::placeholder {
+        font-size: 0.875rem;
+    }
+
+    .booking-form-card .form-label {
+        font-size: 0.82rem;
+    }
+</style>
+@endpush
 
 @endsection

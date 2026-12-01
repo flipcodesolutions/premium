@@ -76,7 +76,7 @@
                     Date &amp; Time Accepted:
                 </td>
                 <td class="val" style="padding: 8px 0; color: #05213F; font-size: 13.5px;">
-                    {{ $agreement->accepted_at ? $agreement->accepted_at->format('d M Y, h:i A') : now()->format('d M Y, h:i A') }}
+                    {{ $agreement->accepted_at_australia ? $agreement->accepted_at_australia->format('d M Y, h:i A T') : $agreement->australian_received_time_with_tz }}
                 </td>
             </tr>
         </table>

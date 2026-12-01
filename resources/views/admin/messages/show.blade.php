@@ -37,7 +37,7 @@
                 <div>
                     <h5 class="mb-1">{{ $message->subject ?? 'No Subject' }}</h5>
                     <small class="text-muted">
-                        Received on {{ $message->created_at->format('l, d M Y - h:i A') }} ({{ $message->created_at->diffForHumans() }})
+                        Received on {{ $message->created_at_australia ? $message->created_at_australia->format('l, d M Y - h:i A T') : 'N/A' }} (Australian Time &bull; {{ $message->created_at->diffForHumans() }})
                     </small>
                 </div>
                 <span class="badge bg-success">

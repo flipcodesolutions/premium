@@ -115,4 +115,19 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Premium Building & Pest Inspections')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Admin Notification & Copy Recipients
+    |--------------------------------------------------------------------------
+    |
+    | All website inquiries, quote requests, bookings, and inspection
+    | agreements are dispatched to every address configured here.
+    |
+    */
+
+    'admin_emails' => array_values(array_filter(array_map('trim', explode(
+        ',',
+        env('MAIL_ADMIN_ADDRESSES', 'premiumbapi@gmail.com,premiumbapimelbourne@gmail.com')
+    )))),
+
 ];

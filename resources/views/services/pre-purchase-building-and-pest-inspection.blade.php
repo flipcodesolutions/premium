@@ -1193,10 +1193,10 @@
                 </p>
 
                 <a
-                    href="#quote-form"
+                    href="tel:0466001551"
                     class="pp-btn btn-glow"
                 >
-                    Contact Us
+                    0466001551
                 </a>
 
             </div>

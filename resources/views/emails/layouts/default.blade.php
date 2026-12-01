@@ -255,8 +255,11 @@
                 </p>
                 <p>Phone: <a href="tel:0466001551">0466 001 551</a> &bull; Email: <a href="mailto:info@premiumbuildinginspections.com.au">info@premiumbuildinginspections.com.au</a></p>
                 <p>Website: <a href="https://premiumbuildinginspections.com.au/">https://premiumbuildinginspections.com.au/</a></p>
-                <p style="margin-top: 14px; font-size: 11px; color: #64748b;">
-                    &copy; {{ date('Y') }} Premium Building & Pest Inspections. All rights reserved.
+                <p style="margin-top: 10px; font-size: 11px; color: #cbd5e1;">
+                    Sent Time: <strong>{{ now()->setTimezone(config('app.display_timezone', 'Australia/Melbourne'))->format('d M Y, h:i A T') }}</strong>
+                </p>
+                <p style="margin-top: 8px; font-size: 11px; color: #64748b;">
+                    &copy; {{ now()->setTimezone(config('app.display_timezone', 'Australia/Melbourne'))->format('Y') }} Premium Building & Pest Inspections. All rights reserved.
                 </p>
             </div>
         </div>

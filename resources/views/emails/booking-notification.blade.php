@@ -56,6 +56,10 @@
             </tr>
             @endif
             <tr>
+                <td class="label">Received Date &amp; Time:</td>
+                <td class="val">{{ $booking->australian_received_time_with_tz ?? now()->setTimezone(config('app.display_timezone', 'Australia/Melbourne'))->format('d M Y, h:i A T') }}</td>
+            </tr>
+            <tr>
                 <td class="label">Booking Status:</td>
                 <td class="val">
                     @php

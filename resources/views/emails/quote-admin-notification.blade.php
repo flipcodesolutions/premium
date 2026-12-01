@@ -92,6 +92,14 @@
             </tr>
             @endif
             <tr>
+                <td class="label" style="padding: 8px 0; color: #64748b; font-weight: 700; font-size: 13.5px; border-bottom: 1px dashed #edf2f7;">
+                    Received Time:
+                </td>
+                <td class="val" style="padding: 8px 0; color: #05213F; font-weight: 600; font-size: 14px; border-bottom: 1px dashed #edf2f7;">
+                    {{ $quote->australian_received_time_with_tz }}
+                </td>
+            </tr>
+            <tr>
                 <td class="label" style="padding: 8px 0; color: #64748b; font-weight: 700; font-size: 13.5px;">
                     Message:
                 </td>

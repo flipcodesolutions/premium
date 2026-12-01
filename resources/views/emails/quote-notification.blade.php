@@ -49,14 +49,22 @@
             </tr>
             @if(!empty($quote->inspection_date))
             <tr>
-                <td class="label" style="padding: 7px 0; color: #64748b; font-weight: 700; font-size: 13.5px;">
+                <td class="label" style="padding: 7px 0; color: #64748b; font-weight: 700; font-size: 13.5px; border-bottom: 1px dashed #edf2f7;">
                     Preferred Date:
                 </td>
-                <td class="val" style="padding: 7px 0; color: #05213F; font-size: 14px;">
+                <td class="val" style="padding: 7px 0; color: #05213F; font-size: 14px; border-bottom: 1px dashed #edf2f7;">
                     {{ \Carbon\Carbon::parse($quote->inspection_date)->format('l, d F Y') }}
                 </td>
             </tr>
             @endif
+            <tr>
+                <td class="label" style="padding: 7px 0; color: #64748b; font-weight: 700; font-size: 13.5px;">
+                    Date &amp; Time:
+                </td>
+                <td class="val" style="padding: 7px 0; color: #05213F; font-weight: 600; font-size: 13.5px;">
+                    {{ $quote->australian_received_time_with_tz }}
+                </td>
+            </tr>
         </table>
     </div>
 

@@ -187,7 +187,7 @@
                         </td>
                         <td>
                             <div class="fw-medium text-dark small">
-                                {{ $agreement->accepted_at ? $agreement->accepted_at->format('d M Y, h:i A') : $agreement->created_at->format('d M Y, h:i A') }}
+                                {{ $agreement->accepted_at_australia ? $agreement->accepted_at_australia->format('d M Y, h:i A T') : 'N/A' }}
                             </div>
                             <small class="text-muted">
                                 {{ ($agreement->accepted_at ?? $agreement->created_at)->diffForHumans() }}

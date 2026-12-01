@@ -134,7 +134,7 @@
             <div class="text-end">
                 <span class="doc-title-badge">PRE-ENGAGEMENT AGREEMENT</span>
                 <div class="fw-bold mt-2 text-dark">{{ $agreement->reference_code }}</div>
-                <div class="text-muted small">Date: {{ $agreement->accepted_at ? $agreement->accepted_at->format('d/m/Y') : $agreement->created_at->format('d/m/Y') }}</div>
+                <div class="text-muted small">Date: {{ $agreement->accepted_at_australia ? $agreement->accepted_at_australia->format('d/m/Y') : now()->setTimezone(config('app.display_timezone', 'Australia/Melbourne'))->format('d/m/Y') }}</div>
             </div>
         </div>
 
@@ -207,7 +207,7 @@
                         Signed electronically by: <strong>{{ $agreement->name }}</strong>
                     </div>
                     <div class="small text-muted">
-                        Accepted Timestamp: {{ $agreement->accepted_at ? $agreement->accepted_at->format('l, d F Y - h:i:s A T') : $agreement->created_at->format('l, d F Y - h:i:s A T') }}
+                        Accepted Timestamp: {{ $agreement->accepted_at_australia ? $agreement->accepted_at_australia->format('l, d F Y - h:i:s A T') : 'N/A' }} (Melbourne Time)
                     </div>
                 </div>
                 <div class="text-end small text-muted font-monospace">

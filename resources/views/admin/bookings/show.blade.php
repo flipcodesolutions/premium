@@ -38,7 +38,7 @@
                             {{ $booking->status }}
                         </span>
                     </h5>
-                    <small class="text-muted">Received on {{ $booking->created_at->format('d M Y, h:i A') }} ({{ $booking->created_at->diffForHumans() }})</small>
+                    <small class="text-muted">Received on {{ $booking->australian_received_time }} {{ $booking->australian_timezone_abbr }} (Australian Time) &bull; {{ $booking->created_at->diffForHumans() }}</small>
                 </div>
             </div>
 

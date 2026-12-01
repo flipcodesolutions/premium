@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\HasAustralianTimezone;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class InspectionAgreement extends Model
 {
-    use HasFactory;
+    use HasFactory, HasAustralianTimezone;
 
     protected $fillable = [
         'booking_id',
@@ -45,5 +46,15 @@ class InspectionAgreement extends Model
     public function getReferenceCodeAttribute(): string
     {
         return 'AGR-' . str_pad($this->id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Get accepted_at (or created_at) converted to the Australian timezone.
+     */
+    public function getAcceptedAtAustraliaAttribute(): ?\Carbon\Carbon
+    {
+        $source = $this->accepted_at ?? $this->created_at;
+
+        return $source ? $source->copy()->setTimezone(self::australianTimezone()) : null;
     }
 }
