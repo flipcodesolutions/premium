@@ -111,6 +111,14 @@
                         </td>
                         <td class="text-end">
                             <div class="d-inline-flex gap-1">
+                                @if(!empty($record->slug))
+                                    <a href="{{ route('crm.show', $record->slug) }}"
+                                       target="_blank"
+                                       class="btn btn-sm btn-outline-secondary"
+                                       title="View Page">
+                                        <i class="bi bi-box-arrow-up-right"></i>
+                                    </a>
+                                @endif
                                 <a href="{{ route('admin.crm-masters.edit', $record->id) }}" 
                                    class="btn btn-sm btn-outline-primary" 
                                    title="Edit">

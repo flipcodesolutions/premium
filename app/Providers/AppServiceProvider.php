@@ -48,6 +48,17 @@ class AppServiceProvider extends ServiceProvider
             } catch (\Throwable $e) {
                 $view->with('navServices', collect());
             }
+
+            try {
+                $footerCrmMasters = \App\Models\CrmMaster::where('status', true)
+                    ->whereNotNull('slug')
+                    ->where('slug', '!=', '')
+                    ->orderBy('id', 'asc')
+                    ->get();
+                $view->with('footerCrmMasters', $footerCrmMasters);
+            } catch (\Throwable $e) {
+                $view->with('footerCrmMasters', collect());
+            }
         });
     }
 }

@@ -40,7 +40,7 @@
                         </td>
                         <td>
                             @if($service->image)
-                                <img src="{{ $service->image_url }}" alt="{{ $service->name }}" title="{{ $service->name }}" class="rounded border" style="width: 54px; height: 42px; object-fit: cover;" onerror="this.onerror=null;this.src='{{ asset('images/service banner.jpg') }}';">
+                                <img src="{{ $service->image_url }}" alt="{{ $service->name }}" title="{{ $service->name }}" class="rounded border" style="width: 54px; height: 42px; object-fit: cover;">
                             @else
                                 <div class="rounded border bg-light d-flex align-items-center justify-content-center text-muted" style="width: 54px; height: 42px; font-size: 0.8rem;">
                                     <i class="bi bi-image"></i>

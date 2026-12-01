@@ -27,4 +27,15 @@
     <priority>{{ $item['priority'] }}</priority>
 </url>
 @endforeach
+@if(!empty($crmPages))
+<!-- CRM Master Pages -->
+@foreach($crmPages as $item)
+<url>
+    <loc>{{ $item['loc'] }}</loc>
+    <lastmod>{{ $item['lastmod'] }}</lastmod>
+    <changefreq>{{ $item['changefreq'] }}</changefreq>
+    <priority>{{ $item['priority'] }}</priority>
+</url>
+@endforeach
+@endif
 </urlset>

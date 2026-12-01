@@ -140,7 +140,6 @@ class InspectionAgreementController extends Controller
                             ->from($fromAddress, $fromName)
                             ->replyTo($fromAddress, $fromName)
                             ->subject($subject);
-                    CustomerMailService::applyAdminBcc($message, $recipient);
                 });
             } catch (\Throwable $e) {
                 Log::error("Failed sending agreement status email to {$agreement->email}: " . $e->getMessage());

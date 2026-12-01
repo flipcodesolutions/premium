@@ -1202,6 +1202,259 @@
                 delete f.dataset.submitting;
             });
         });
+
+        // 7. Global Admin Live Search (Works across all Admin index pages with input[name="search"])
+        document.addEventListener('DOMContentLoaded', function () {
+            const adminContent = document.querySelector('main.admin-content');
+            if (!adminContent) return;
+
+            const searchInputs = adminContent.querySelectorAll('form input[name="search"]');
+            if (!searchInputs.length) return;
+
+            function reinitTableDropdowns(scopeEl) {
+                if (typeof bootstrap === 'undefined' || !scopeEl) return;
+                const toggles = scopeEl.querySelectorAll('.table-responsive [data-bs-toggle="dropdown"]');
+                toggles.forEach(function (toggleEl) {
+                    if (bootstrap.Dropdown.getInstance(toggleEl)) return;
+                    new bootstrap.Dropdown(toggleEl, {
+                        boundary: 'viewport',
+                        popperConfig: function () {
+                            return {
+                                strategy: 'fixed',
+                                modifiers: [
+                                    {
+                                        name: 'preventOverflow',
+                                        options: {
+                                            boundary: 'viewport',
+                                            altAxis: true,
+                                            padding: 10
+                                        }
+                                    },
+                                    {
+                                        name: 'flip',
+                                        options: {
+                                            boundary: 'viewport',
+                                            fallbackPlacements: ['top-start', 'top-end', 'bottom-start']
+                                        }
+                                    }
+                                ]
+                            };
+                        }
+                    });
+                });
+            }
+
+            searchInputs.forEach(function (searchInput) {
+                const searchForm = searchInput.closest('form');
+                if (!searchForm) return;
+
+                const method = (searchForm.getAttribute('method') || 'GET').toUpperCase();
+                if (method !== 'GET') return;
+
+                searchInput.setAttribute('autocomplete', 'off');
+
+                let debounceTimer = null;
+                let activeController = null;
+
+                function setSearchingVisual(isLoading) {
+                    const iconEl = searchForm.querySelector('.bi-search, .live-search-spinner');
+                    if (iconEl) {
+                        if (isLoading) {
+                            iconEl.className = 'spinner-border spinner-border-sm text-primary live-search-spinner';
+                            iconEl.setAttribute('role', 'status');
+                        } else {
+                            iconEl.className = 'bi bi-search' + (iconEl.closest('.input-group-text') ? ' text-muted' : '');
+                            iconEl.removeAttribute('role');
+                        }
+                    }
+
+                    const hostCard = searchForm.closest('.card-custom');
+                    if (hostCard) {
+                        const innerTable = hostCard.querySelector('.table-responsive');
+                        if (innerTable) {
+                            innerTable.style.opacity = isLoading ? '0.6' : '';
+                            innerTable.style.transition = 'opacity 0.15s ease';
+                        }
+                        let sibling = hostCard.nextElementSibling;
+                        while (sibling) {
+                            if (sibling.classList && sibling.classList.contains('card-custom')) {
+                                sibling.style.opacity = isLoading ? '0.6' : '';
+                                sibling.style.transition = 'opacity 0.15s ease';
+                            }
+                            sibling = sibling.nextElementSibling;
+                        }
+                    }
+                }
+
+                function syncClearButton() {
+                    const existingServerClear = searchForm.querySelector('a[title*="Clear"]');
+                    let dynamicClearBtn = searchForm.querySelector('.live-search-clear-btn');
+                    const hasValue = searchInput.value.trim() !== '';
+
+                    if (existingServerClear) {
+                        existingServerClear.style.display = hasValue ? '' : 'none';
+                        if (!existingServerClear.dataset.liveBound) {
+                            existingServerClear.dataset.liveBound = 'true';
+                            existingServerClear.addEventListener('click', function (ev) {
+                                ev.preventDefault();
+                                searchInput.value = '';
+                                syncClearButton();
+                                executeLiveSearch();
+                                searchInput.focus();
+                            });
+                        }
+                        return;
+                    }
+
+                    if (!dynamicClearBtn && !searchForm.querySelector('a[title*="Reset"]')) {
+                        dynamicClearBtn = document.createElement('button');
+                        dynamicClearBtn.type = 'button';
+                        dynamicClearBtn.className = 'btn btn-sm btn-light border live-search-clear-btn';
+                        dynamicClearBtn.title = 'Clear Search';
+                        dynamicClearBtn.innerHTML = '<i class="bi bi-x-lg"></i>';
+                        dynamicClearBtn.style.display = hasValue ? '' : 'none';
+                        dynamicClearBtn.addEventListener('click', function () {
+                            searchInput.value = '';
+                            syncClearButton();
+                            executeLiveSearch();
+                            searchInput.focus();
+                        });
+                        searchForm.appendChild(dynamicClearBtn);
+                    } else if (dynamicClearBtn) {
+                        dynamicClearBtn.style.display = hasValue ? '' : 'none';
+                    }
+                }
+
+                function executeLiveSearch() {
+                    if (activeController) {
+                        activeController.abort();
+                    }
+                    activeController = new AbortController();
+
+                    const baseAction = searchForm.getAttribute('action') || window.location.pathname;
+                    const targetUrl = new URL(baseAction, window.location.origin);
+                    const formData = new FormData(searchForm);
+
+                    for (const [key, value] of formData.entries()) {
+                        const trimmed = typeof value === 'string' ? value.trim() : value;
+                        if (trimmed !== '') {
+                            targetUrl.searchParams.set(key, trimmed);
+                        }
+                    }
+
+                    setSearchingVisual(true);
+
+                    fetch(targetUrl.toString(), {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'text/html'
+                        },
+                        signal: activeController.signal
+                    })
+                    .then(function (response) {
+                        if (!response.ok) {
+                            throw new Error('Live search request failed');
+                        }
+                        return response.text();
+                    })
+                    .then(function (html) {
+                        const parser = new DOMParser();
+                        const doc = parser.parseFromString(html, 'text/html');
+                        const newAdminContent = doc.querySelector('main.admin-content');
+                        if (!newAdminContent) return;
+
+                        const hostCard = searchForm.closest('.card-custom');
+                        const newSearchInput = newAdminContent.querySelector('form input[name="search"]');
+                        const newHostCard = newSearchInput ? newSearchInput.closest('.card-custom') : null;
+
+                        if (hostCard && newHostCard) {
+                            // 1. Sync filter links inside hostCard (outside searchForm)
+                            const newSearchForm = newSearchInput.closest('form');
+                            const oldLinks = Array.from(hostCard.querySelectorAll('a[href]')).filter(function (a) {
+                                return !searchForm.contains(a);
+                            });
+                            const newLinks = Array.from(newHostCard.querySelectorAll('a[href]')).filter(function (a) {
+                                return !newSearchForm || !newSearchForm.contains(a);
+                            });
+                            oldLinks.forEach(function (oldA, idx) {
+                                if (newLinks[idx]) {
+                                    oldA.setAttribute('href', newLinks[idx].getAttribute('href'));
+                                }
+                            });
+
+                            // 2. If results table is inside the same card (e.g. Galleries)
+                            const oldInnerTable = hostCard.querySelector('.table-responsive');
+                            const newInnerTable = newHostCard.querySelector('.table-responsive');
+                            if (oldInnerTable && newInnerTable) {
+                                oldInnerTable.replaceWith(newInnerTable.cloneNode(true));
+                            }
+
+                            const oldFooter = hostCard.querySelector('.card-footer');
+                            const newFooter = newHostCard.querySelector('.card-footer');
+                            if (oldFooter && newFooter) {
+                                oldFooter.replaceWith(newFooter.cloneNode(true));
+                            } else if (oldFooter && !newFooter) {
+                                oldFooter.remove();
+                            } else if (!oldFooter && newFooter) {
+                                hostCard.appendChild(newFooter.cloneNode(true));
+                            }
+
+                            // 3. Sync result cards rendered after hostCard (Quotes, Bookings, Agreements, Messages, Blogs, CRM)
+                            const toRemove = [];
+                            let sib = hostCard.nextElementSibling;
+                            while (sib) {
+                                if (sib.classList && sib.classList.contains('card-custom')) {
+                                    toRemove.push(sib);
+                                }
+                                sib = sib.nextElementSibling;
+                            }
+                            toRemove.forEach(function (el) { el.remove(); });
+
+                            let insertAfter = hostCard;
+                            let newSib = newHostCard.nextElementSibling;
+                            while (newSib) {
+                                if (newSib.classList && newSib.classList.contains('card-custom')) {
+                                    const cloned = newSib.cloneNode(true);
+                                    insertAfter.insertAdjacentElement('afterend', cloned);
+                                    insertAfter = cloned;
+                                }
+                                newSib = newSib.nextElementSibling;
+                            }
+
+                            reinitTableDropdowns(adminContent);
+                        }
+
+                        window.history.replaceState({}, '', targetUrl.toString());
+                    })
+                    .catch(function (err) {
+                        if (err.name !== 'AbortError') {
+                            console.error('Live search error:', err);
+                        }
+                    })
+                    .finally(function () {
+                        setSearchingVisual(false);
+                        syncClearButton();
+                    });
+                }
+
+                syncClearButton();
+
+                searchInput.addEventListener('input', function () {
+                    syncClearButton();
+                    clearTimeout(debounceTimer);
+                    debounceTimer = setTimeout(function () {
+                        executeLiveSearch();
+                    }, 280);
+                });
+
+                searchForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    clearTimeout(debounceTimer);
+                    executeLiveSearch();
+                });
+            });
+        });
     </script>
     @yield('scripts')
     @stack('scripts')

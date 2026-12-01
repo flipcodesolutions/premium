@@ -175,6 +175,15 @@
                                 Privacy Policy
                             </a>
                         </li>
+                        @if(isset($footerCrmMasters) && $footerCrmMasters->count() > 0)
+                            @foreach($footerCrmMasters as $fCrm)
+                                <li>
+                                    <a href="{{ route('crm.show', $fCrm->slug) }}">
+                                        {{ $fCrm->title }}
+                                    </a>
+                                </li>
+                            @endforeach
+                        @endif
                     </ul>
 
                 </div>

@@ -14,6 +14,7 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\BlogPostController;
+use App\Http\Controllers\CrmMasterController;
 use App\Http\Controllers\InspectionAgreementController;
 use App\Http\Controllers\SitemapController;
 
@@ -225,6 +226,16 @@ Route::get(
     '/blog/{slug}',
     [BlogPostController::class, 'show']
 )->name('blog.show');
+
+
+// =========================================================
+// CRM MASTER PUBLIC PAGES
+// =========================================================
+
+Route::get(
+    '/crm/{slug}',
+    [CrmMasterController::class, 'show']
+)->name('crm.show');
 
 
 // =========================================================

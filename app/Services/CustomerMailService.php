@@ -195,7 +195,6 @@ class CustomerMailService
                         ->from($fromAddress, $fromName)
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
-                self::applyAdminBcc($message, $recipient);
             });
 
             Log::info("Booking status update ({$booking->status}) email sent to {$booking->email}");
@@ -374,9 +373,6 @@ class CustomerMailService
                         ->from($fromAddress, $fromName)
                         ->replyTo($fromAddress, $fromName)
                         ->subject($subject);
-
-                // Also BCC company emails so all admins always have a record and delivery confirmation
-                self::applyAdminBcc($message, $recipientEmail);
             });
 
             Log::info("Quote status email sent to {$recipientEmail} for Quote #{$quote->id} (Status: {$quote->status})");

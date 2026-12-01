@@ -1276,15 +1276,16 @@
 @if(isset($services) && $services->count() > 0)
                 @foreach($services as $index => $service)
                     <div class="pbi-service-card hover-lift" data-aos="fade-up" data-aos-delay="{{ (($index % 3) + 1) * 50 }}">
-                        <div class="pbi-service-image img-zoom-hover">
-                            <img
-                                src="{{ $service->image_url }}"
-                                alt="{{ $service->name }}"
-                                title="{{ $service->name }}"
-                                loading="lazy"
-                                onerror="this.onerror=null;this.src='{{ asset('images/service banner.jpg') }}';"
-                            >
-                        </div>
+                        @if(!empty($service->image_url))
+                            <div class="pbi-service-image img-zoom-hover">
+                                <img
+                                    src="{{ $service->image_url }}"
+                                    alt="{{ $service->name }}"
+                                    title="{{ $service->name }}"
+                                    loading="lazy"
+                                >
+                            </div>
+                        @endif
                         <div class="pbi-service-content">
                             <h3>
                                 {{ $service->name }}

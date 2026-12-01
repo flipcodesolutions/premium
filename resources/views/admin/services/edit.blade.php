@@ -107,7 +107,7 @@
                     <label for="image" class="form-label fw-semibold">Featured Image</label>
                     @if($service->image)
                         <div class="mb-2 d-flex align-items-center gap-3 p-2 bg-light rounded border">
-                            <img src="{{ $service->image_url }}" alt="{{ $service->name }}" title="{{ $service->name }}" style="width: 80px; height: 60px; object-fit: cover;" class="rounded border" onerror="this.onerror=null;this.src='{{ asset('images/service banner.jpg') }}';">
+                            <img src="{{ $service->image_url }}" alt="{{ $service->name }}" title="{{ $service->name }}" style="width: 80px; height: 60px; object-fit: cover;" class="rounded border">
                             <div>
                                 <small class="fw-semibold text-dark d-block">Current Image</small>
                                 <small class="text-muted">Uploading a new image will replace this one.</small>

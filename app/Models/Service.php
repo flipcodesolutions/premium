@@ -35,7 +35,7 @@ class Service extends Model
     public function getImageUrlAttribute(): ?string
     {
         if (empty($this->image)) {
-            return asset('images/service banner.jpg');
+            return null;
         }
 
         if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://')) {
@@ -64,11 +64,7 @@ class Service extends Model
             return asset('storage/' . $cleanPath);
         }
 
-        if (str_starts_with($cleanPath, 'services/')) {
-            return asset('storage/' . $cleanPath);
-        }
-
-        return asset('images/service banner.jpg');
+        return asset('storage/' . $cleanPath);
     }
 
     /**

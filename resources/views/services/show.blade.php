@@ -31,7 +31,7 @@
 {{-- =========================================================
      HERO
 ========================================================= --}}
-<section class="service-detail-hero" style="background: linear-gradient(90deg, rgba(7, 28, 52, .96), rgba(7, 28, 52, .78)), url('{{ $service->image_url }}') center/cover no-repeat;">
+<section class="service-detail-hero" style="background: linear-gradient(90deg, rgba(7, 28, 52, .96), rgba(7, 28, 52, .78))@if(!empty($service->image_url)), url('{{ $service->image_url }}') center/cover no-repeat @endif;">
 
     <div class="container">
 
@@ -459,6 +459,7 @@
 
         <div class="row align-items-center g-5">
 
+            @if(!empty($service->image_url))
             <div class="col-lg-6" data-aos="fade-right">
 
                 <div class="why-image img-zoom-hover">
@@ -467,7 +468,6 @@
                         src="{{ $service->image_url }}"
                         alt="{{ $service->name }}"
                         title="{{ $service->name }}"
-                        onerror="this.onerror=null;this.src='{{ asset('images/schedule.jpeg') }}';"
                     >
 
                     <div class="image-badge">
@@ -484,9 +484,10 @@
                 </div>
 
             </div>
+            @endif
 
 
-            <div class="col-lg-6" data-aos="fade-left">
+            <div class="{{ !empty($service->image_url) ? 'col-lg-6' : 'col-lg-12' }}" data-aos="fade-left">
 
                 <span class="section-tag">
                     WHY IT MATTERS
@@ -1192,9 +1193,7 @@
                 90deg,
                 rgba(7, 28, 52, .96),
                 rgba(7, 28, 52, .78)
-            ),
-            url('{{ asset('images/service banner.jpg') }}')
-            center/cover no-repeat;
+            );
     }
 
     .service-hero-content {

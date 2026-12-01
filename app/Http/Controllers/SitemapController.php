@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\BlogPost;
+use App\Models\CrmMaster;
 use App\Models\Service;
 use Illuminate\Http\Response;
 
@@ -105,10 +106,31 @@ class SitemapController extends Controller
             $blogPages = $defaultBlogs;
         }
 
+        $crmPages = [];
+        try {
+            $dbCrms = CrmMaster::where('status', true)
+                ->whereNotNull('slug')
+                ->where('slug', '!=', '')
+                ->orderBy('id', 'asc')
+                ->get();
+
+            foreach ($dbCrms as $crm) {
+                $crmPages[] = [
+                    'loc' => $baseUrl . '/crm/' . ltrim($crm->slug, '/'),
+                    'lastmod' => ($crm->updated_at ?? $crm->publish_date ?? now())->tz('UTC')->toDateString(),
+                    'changefreq' => 'monthly',
+                    'priority' => '0.7',
+                ];
+            }
+        } catch (\Throwable $e) {
+            $crmPages = [];
+        }
+
         $content = view('sitemap', [
             'corePages'    => $corePages,
             'servicePages' => $servicePages,
             'blogPages'    => $blogPages,
+            'crmPages'     => $crmPages,
         ])->render();
 
         return response($content, 200)

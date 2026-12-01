@@ -17,9 +17,6 @@
         <a href="{{ route('inspection.agreement') }}" target="_blank" class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-box-arrow-up-right me-1"></i> Public Agreement Page
         </a>
-        <button type="button" class="btn btn-sm btn-navy" onclick="copyClientAgreementLink()">
-            <i class="bi bi-link-45deg me-1"></i> Copy Client Link
-        </button>
     </div>
 </div>
 
@@ -258,44 +255,4 @@
     @include('admin.components.pagination', ['paginator' => $agreements])
 </div>
 
-<!-- Toast Notification for Link Copy -->
-<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11000">
-    <div id="copyToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="d-flex">
-            <div class="toast-body">
-                <i class="bi bi-check-circle-fill me-2"></i> Client Agreement link copied to clipboard!
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-    </div>
-</div>
-
-@endsection
-
-@section('scripts')
-<script>
-function copyClientAgreementLink() {
-    const url = "{{ route('inspection.agreement') }}";
-    if (navigator.clipboard) {
-        navigator.clipboard.writeText(url).then(() => {
-            if (window.SwalToast) {
-                window.SwalToast.fire({
-                    icon: 'success',
-                    title: 'Link copied to clipboard!'
-                });
-            } else {
-                const toastEl = document.getElementById('copyToast');
-                if (toastEl) {
-                    const toast = new bootstrap.Toast(toastEl, { delay: 3000 });
-                    toast.show();
-                }
-            }
-        }).catch(() => {
-            prompt("Copy this Inspection Agreement link:", url);
-        });
-    } else {
-        prompt("Copy this Inspection Agreement link:", url);
-    }
-}
-</script>
 @endsection
